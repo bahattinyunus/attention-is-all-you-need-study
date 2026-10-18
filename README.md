@@ -585,7 +585,7 @@ attention-is-all-you-need-study/
 ### Gereksinimlerin Kurulumu
 Depoyu klonlayıp gerekli kütüphaneleri yükleyin:
 ```bash
-git clone https://github.com/arch-yunus/attention-is-all-you-need-study.git
+git clone https://github.com/bahattinyunus/attention-is-all-you-need-study.git
 cd attention-is-all-you-need-study
 pip install -r requirements.txt
 ```
