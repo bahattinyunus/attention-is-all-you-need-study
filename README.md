@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python: 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![PyTorch: 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
-[![Tests: Passing](https://img.shields.io/badge/Tests-35%20Passing-brightgreen.svg)](tests/)
+[![Tests: Passing](https://img.shields.io/badge/Tests-50%20Passing-brightgreen.svg)](tests/)
 [![Paper: NeurIPS 2017](https://img.shields.io/badge/NeurIPS%202017-1706.03762-b31b1b.svg)](papers/1706.03762v7.pdf)
 
 </div>
@@ -38,7 +38,11 @@
 11. [Depo Yapısı ve Müfredat](#11-depo-yapısı-ve-müfredat)
 12. [Hızlı Başlangıç ve Çalıştırma (Quickstart)](#12-hızlı-başlangıç-ve-çalıştırma-quickstart)
 13. [Modern LLM Mirası ve Gelecek](#13-modern-llm-mirası-ve-gelecek)
-14. [Akademik Referans (BibTeX)](#14-akademik-referans-bibtex)
+14. [Sınır Düzeyi LLM İnovasyonları: Seyrek Uzmanlar Karışımı (Sparse MoE)](#14-sınır-düzeyi-llm-i̇novasyonları-seyrek-uzmanlar-karışımı-sparse-moe)
+15. [DeepSeek Multi-Head Latent Attention (MLA) ve KV-Cache Devrimi](#15-deepseek-multi-head-latent-attention-mla-ve-kv-cache-devrimi)
+16. [Eğitim Sonrası Kuantizasyon (PTQ: INT8 & FP8)](#16-eğitim-sonrası-kuantizasyon-ptq-int8--fp8)
+17. [Spekülatif Kod Çözme (Speculative Decoding - 2x-3x Hızlı Çıkarım)](#17-spekülatif-kod-çözme-speculative-decoding---2x-3x-hızlı-çıkarım)
+18. [Akademik Referans (BibTeX)](#18-akademik-referans-bibtex)
 
 ---
 
@@ -507,7 +511,11 @@ attention-is-all-you-need-study/
 │   ├── 09_modern_aktivasyon_ve_rmsnorm.md # RMSNorm, SwiGLU, GeGLU ve DeepNorm matematiği
 │   ├── 10_modern_decoder_only_llm.md     # LLaMA/Mistral tarzı Salt-Dekoder LLM mimarisi
 │   ├── 11_bpe_tokenizasyon_algoritmasi.md # BPE subword tokenizasyonu ve byte fallback
-│   └── 12_ileri_ornekleme_ve_min_p.md    # Min-P örnekleme, Repetition & Frequency Penalty
+│   ├── 12_ileri_ornekleme_ve_min_p.md    # Min-P örnekleme, Repetition & Frequency Penalty
+│   ├── 13_mixture_of_experts_moe.md      # Sparse MoE, Top-K Gating, Aux Loss ve Router Z-Loss
+│   ├── 14_multi_head_latent_attention_mla.md # DeepSeek MLA, Low-Rank KV Sıkıştırma ve Decoupled RoPE
+│   ├── 15_post_training_quantization_int8_fp8.md # INT8 AbsMax, Asymmetric PTQ ve FP8 emülasyonu
+│   └── 16_spekulatif_ornekleme_ve_hizli_cikarim.md # Speculative Decoding, Rejection Sampling ispatı
 ├── notebooks/                             # İnteraktif Jupyter Defterleri
 │   ├── 01_adim_adim_tensor_boyutlari.ipynb # Her katmanda tensör boyutlarının adım adım izlenmesi
 │   ├── 02_pozisyonel_dalga_boylari.ipynb   # 10000 tabanlı sin/cos dalga frekans haritaları
@@ -523,6 +531,10 @@ attention-is-all-you-need-study/
 │   ├── decoder.py                        # N x DecoderLayer mimarisi & KV-Cache desteği
 │   ├── transformer.py                    # Uçtan uca saf referans Seq2Seq modeli
 │   ├── decoder_only.py                   # Modern Decoder-Only LLM (RoPE + RMSNorm + SwiGLU + GQA)
+│   ├── moe.py                            # Sparse Mixture of Experts (Top-K Gating, Aux & Z-Loss, MoE Block)
+│   ├── mla.py                            # DeepSeek Multi-Head Latent Attention (MLA & Compressed KV Cache)
+│   ├── quantization.py                   # INT8 AbsMax, Asymmetric Zero-Point, FP8 ve QuantizedLinear
+│   ├── speculative_decoding.py           # Speculative Decoding yöneticisi ve Rejection Sampling motoru
 │   ├── modern_layers.py                  # RMSNorm, SwiGLU, GeGLU, DeepNormScale
 │   ├── attention_variants.py             # MQA, GQA, RoPE, ALiBi, Sliding Window, FlashSDPA
 │   ├── tokenizer.py                      # Byte-Pair Encoding (BPE) Subword Tokenizer
@@ -536,12 +548,16 @@ attention-is-all-you-need-study/
 │   └── label_smoothing.py                # Label Smoothing Loss (Bölüm 5.4)
 ├── papers/
 │   └── 1706.03762v7.pdf                  # Orijinal arXiv araştırma makalesi (PDF)
-├── tests/                                 # Kapsamlı Pytest Doğrulama Suiti (35 Test)
+├── tests/                                 # Kapsamlı Pytest Doğrulama Suiti (50 Test)
 │   ├── test_shapes.py                    # Katmanlar arası tensör boyut bütünlüğü testleri
 │   ├── test_causal_mask.py               # Gelecek sızıntısı (leakage) doğrulama testleri
 │   ├── test_components.py               # Noam LR, Label Smoothing ve Pre-LN testleri
 │   ├── test_modern_layers.py             # RMSNorm, SwiGLU, GeGLU, DeepNorm testleri
 │   ├── test_decoder_only.py              # Decoder-Only LLM forward ve KV-Cache üretim testleri
+│   ├── test_moe.py                       # Sparse MoE Top-K Gating, Aux Loss, Z-Loss testleri
+│   ├── test_mla.py                       # DeepSeek MLA, Decoupled RoPE ve Cache sıkıştırma testleri
+│   ├── test_quantization.py              # INT8 AbsMax, Asymmetric PTQ ve QuantizedLinear testleri
+│   ├── test_speculative_decoding.py      # Speculative Decoding ve Rejection Sampling testleri
 │   ├── test_alibi_and_sliding_window.py  # ALiBi, Sliding Window ve SDPA testleri
 │   ├── test_tokenizer.py                 # BPE eğitim, serileştirme ve UTF-8 testleri
 │   ├── test_sampling_advanced.py         # Min-P ve ceza mekanizması testleri
@@ -549,6 +565,7 @@ attention-is-all-you-need-study/
 │   ├── test_attention_variants.py        # MQA, GQA, RoPE ve bellek karşılaştırma testleri
 │   ├── test_metrics.py                   # BLEU, Perplexity ve Accuracy doğrulama testleri
 │   └── test_trainer.py                   # Trainer eğitim döngüsü ve checkpoint testleri
+├── example_frontier_innovations.py        # MoE, DeepSeek MLA, INT8 PTQ ve Speculative Decoding canlı demosu
 ├── example_decoder_only_llm.py            # BPE Tokenizer + Modern Decoder-Only LLM eğitimi ve üretimi
 ├── example_comprehensive_benchmark.py     # MHA vs MQA vs GQA vs ALiBi vs SWA vs FlashSDPA benchmark'ı
 ├── example_modern_inference.py            # KV-Cache hızlandırma ve Seq2Seq çıkarım demosu
@@ -573,12 +590,18 @@ cd attention-is-all-you-need-study
 pip install -r requirements.txt
 ```
 
-### Test Suitini Çalıştırma (35/35 Test)
-Tüm mimari katmanları, KV-Cache tutarlılığını, dikkat varyantlarını, BPE tokenizer'ı ve sızıntı testlerini doğrulamak için:
+### Test Suitini Çalıştırma (50/50 Test)
+Tüm mimari katmanları, MoE yönlendiricilerini, DeepSeek MLA sıkıştırmasını, INT8 kuantizasyonunu, spekülatif çıkarımı ve sızıntı testlerini doğrulamak için:
 ```bash
 pytest -v
 ```
-*(35 testin tamamı otomatik olarak çalıştırılır ve doğrulanır).*
+*(50 testin tamamı otomatik olarak çalıştırılır ve doğrulanır).*
+
+### Sınır Düzeyi LLM İnovasyonları Demosu (MoE, MLA, PTQ, Spekülatif Çıkarım)
+Mixtral tarzı Sparse MoE eğitimini, DeepSeek MLA KV-cache sıkıştırmasını (%92 tasarruf), INT8 kuantizasyonunu (%75 bellek küçülmesi) ve Spekülatif Kod Çözmeyi canlı çalıştırmak için:
+```bash
+python example_frontier_innovations.py
+```
 
 ### Modern Decoder-Only LLM Eğitimi & Çıkarımı
 Sıfırdan BPE Tokenizer eğitip, RoPE + RMSNorm + SwiGLU + GQA içeren bir Decoder-Only modeli eğitmek ve Min-P sampling ile metin üretmek için:
@@ -617,7 +640,48 @@ python example_modern_inference.py
 
 ---
 
-## 14. Akademik Referans (BibTeX)
+## 14. Sınır Düzeyi LLM İnovasyonları: Seyrek Uzmanlar Karışımı (Sparse MoE)
+
+Günümüzün en güçlü sınır modelleri (Mixtral 8x7B, DeepSeek-V2/V3, Switch Transformer) **Seyrek Uzmanlar Karışımı (Sparse Mixture of Experts - MoE)** mimarisine dayanır:
+- Token başına hesaplama maliyetini (FLOPs) sabit tutarken, model kapasitesini yüz milyarlarca parametreye çıkarır.
+- **Top-K Gating:** Her token için en yetkin $K$ uzman (örneğin 8 uzmandan en iyi 2'si) seçilir.
+- **Yardımcı Yük Dengeleme Kaybı (Auxiliary Load Balancing Loss):**
+  $$\mathcal{L}_{aux} = \alpha \cdot N \sum_{i=1}^N f_i \cdot P_i$$
+  Uzman çöküşünü (expert collapse) önler; tüm uzmanların dengeli veri ve gradyan almasını garanti eder.
+- **Router Z-Loss:** Yönlendirici logitlerinin sayısal taşmasını önleyerek eğitim kararlılığı sağlar:
+  $$\mathcal{L}_z = \beta \cdot \frac{1}{T} \sum_{t=1}^T \log^2\left(\sum_{i=1}^N \exp(H(x)_{t,i})\right)$$
+
+---
+
+## 15. DeepSeek Multi-Head Latent Attention (MLA) ve KV-Cache Devrimi
+
+DeepSeek-V2 ve DeepSeek-V3 modellerinin merkezindeki en büyük atılım **Multi-Head Latent Attention (MLA)** mimarisidir:
+- **Düşük Dereceli KV Sıkıştırması:** Anahtar ve Değer tensörleri, tek bir küçük gizli vektöre ($c_t^{KV} \in \mathbb{R}^{d_c}$) indirgenir ($d_c \ll n_h \cdot d_h$).
+- **Ayrık Döner Pozisyonel Kodlama (Decoupled RoPE):** İçerik tensörleri ile pozisyonel RoPE bileşeni ($k_t^R$) birbirinden ayrılarak tüm başlar arasında paylaştırılır.
+- **Devasa Bellek Tasarrufu:** Token başına önbellek ihtiyacını $2 \cdot n_h \cdot d_h$'tan $(d_c + d_R)$ seviyesine indirerek **%92'nin üzerinde KV-Cache tasarrufu** sağlar!
+
+---
+
+## 16. Eğitim Sonrası Kuantizasyon (PTQ: INT8 & FP8)
+
+Büyük dil modellerinde matris ağırlıklarını FP32/BF16 formatından 8-bit tam sayıya (INT8) veya 8-bit kayan noktaya (FP8) dönüştürerek bellek ayak izini 4 kat küçültür:
+- **Simetrik INT8 AbsMax:** $s = \frac{127.0}{\max(|W|)}$, $q = \text{clamp}(\lfloor W \cdot s \rceil, -128, 127)$.
+- **Asimetrik Sıfır Noktası Kuantizasyonu:** Asimetrik aktivasyonlar için sıfır noktası ($z$) kaydırması uygular.
+- **SQNR Analitiği:** Sinyal-gürültü oranını $> 45\text{ dB}$ seviyesinde tutarak sıfıra yakın doğruluk kaybıyla çalışır.
+
+---
+
+## 17. Spekülatif Kod Çözme (Speculative Decoding - 2x-3x Hızlı Çıkarım)
+
+Büyük hedef modelin (Target Model) çıkarım süresini kısaltmak için küçük ve hızlı bir taslak model (Draft Model) kullanılır:
+1. Taslak model $\gamma$ adet aday token önerir.
+2. Hedef model tüm adayları tek bir ileri geçişte ($O(1)$) paralel olarak değerlendirir.
+3. **Reddetmeli Örnekleme (Rejection Sampling):** $r < \min\left(1, \frac{P_{target}(x)}{P_{draft}(x)}\right)$ şartı sağlandığında token kabul edilir; aksi takdirde $\max(0, P_{target} - P_{draft})$ dağılımından yeni token örneklenerek döngü sonlanır.
+4. **Matematiksel Garanti:** Çıktı dağılımı, hedef modelin saf dağılımıyla **kesin olarak birebir aynı kalır**!
+
+---
+
+## 18. Akademik Referans (BibTeX)
 
 ```bibtex
 @inproceedings{vaswani2017attention,

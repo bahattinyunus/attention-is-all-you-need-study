@@ -43,6 +43,19 @@ from .metrics import (
 )
 from .trainer import Trainer, TrainerConfig, TrainingHistory
 from .visualizer import generate_html_dashboard
+from .moe import TopKGating, SparseMoEFFN, MoEDecoderBlock, DecoderOnlyMoE
+from .mla import MultiHeadLatentAttention, MLALayerKVCache
+from .quantization import (
+    quantize_int8_absmax,
+    dequantize_int8_absmax,
+    quantize_int8_asymmetric,
+    dequantize_int8_asymmetric,
+    simulate_fp8_e4m3,
+    calculate_quantization_metrics,
+    QuantizedLinear,
+    quantize_model,
+)
+from .speculative_decoding import SpeculativeDecoder
 
 __all__ = [
     # Orijinal Mimari ve Katmanlar (Vaswani et al., 2017)
@@ -101,4 +114,23 @@ __all__ = [
     "TrainerConfig",
     "TrainingHistory",
     "generate_html_dashboard",
+    # Seyrek Uzmanlar Karışımı (MoE - Mixture of Experts)
+    "TopKGating",
+    "SparseMoEFFN",
+    "MoEDecoderBlock",
+    "DecoderOnlyMoE",
+    # DeepSeek Multi-Head Latent Attention (MLA)
+    "MultiHeadLatentAttention",
+    "MLALayerKVCache",
+    # Post-Training Quantization (INT8 / FP8)
+    "quantize_int8_absmax",
+    "dequantize_int8_absmax",
+    "quantize_int8_asymmetric",
+    "dequantize_int8_asymmetric",
+    "simulate_fp8_e4m3",
+    "calculate_quantization_metrics",
+    "QuantizedLinear",
+    "quantize_model",
+    # Spekülatif Kod Çözme (Speculative Decoding)
+    "SpeculativeDecoder",
 ]

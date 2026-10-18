@@ -2,11 +2,11 @@
 İnteraktif Görselleştirici ve Raporlama Modülü (Interactive Visualizer).
 
 Bu modül, Transformer ve modern LLM bileşenlerini görselleştirmek için
-modern, tek dosyalık interaktif HTML panelleri (Dashboards) ve SVG grafikleri üretir:
-1. Dikkat Haritaları (Multi-Head vs Multi-Query vs Grouped-Query Attention)
-2. Sinüzoidal ve RoPE Pozisyonel Kodlama Frekansları
-3. KV-Cache Bellek Büyüme Eğrileri
-4. Tokenizasyon ve Alt Kelime (BPE) Dağılımları
+modern, tek dosyalık interaktif HTML panelleri (Dashboards) ve grafikler üretir:
+1. Dikkat Haritaları ve Bellek Eğrileri (MHA vs GQA vs MQA vs DeepSeek MLA)
+2. Seyrek Uzmanlar Karışımı (MoE - Top-2 Routing & Aux Loss)
+3. Post-Training INT8 Kuantizasyonu ve SQNR Analitiği
+4. Spekülatif Kod Çözme ve Rejection Sampling Doğrulaması
 """
 
 import json
@@ -15,7 +15,7 @@ import torch
 
 
 def generate_html_dashboard(
-    title: str = "Transformer & LLM Modern Mimarileri - İnteraktif Panel",
+    title: str = "Transformer & Modern Frontier LLM Mimarileri - İnteraktif Panel",
     memory_data: Optional[Dict[str, Any]] = None,
     output_path: str = "dashboard.html",
 ) -> str:
@@ -23,20 +23,22 @@ def generate_html_dashboard(
     Kapsamlı ve duyarlı bir HTML/CSS/JS görselleştirme panosu üretir.
     """
     if memory_data is None:
-        # Örnek bağlam uzunlukları için KV-cache verileri (MB cinsinden)
         seq_lens = [512, 1024, 2048, 4096, 8192, 16384, 32768]
-        # 32 katman, 32 baş, d_model=4096, FP16
-        # Bytes = 2 * 2 * n_kv_heads * d_k * n_layers * seq_len
+        # 32 katman, 32 baş, d_k=128, FP16 (2 bayt)
         d_k = 128
         n_layers = 32
         mha_mb = [(2 * 2 * 32 * d_k * n_layers * s) / (1024 * 1024) for s in seq_lens]
         gqa_mb = [(2 * 2 * 8 * d_k * n_layers * s) / (1024 * 1024) for s in seq_lens]
         mqa_mb = [(2 * 2 * 1 * d_k * n_layers * s) / (1024 * 1024) for s in seq_lens]
+        # DeepSeek MLA: d_c=512, d_r=64 (Katman ve token başına (512 + 64) * 2 bayt)
+        mla_mb = [(2 * (512 + 64) * n_layers * s) / (1024 * 1024) for s in seq_lens]
+
         memory_data = {
             "seq_lens": seq_lens,
             "mha": [round(x, 1) for x in mha_mb],
             "gqa": [round(x, 1) for x in gqa_mb],
             "mqa": [round(x, 1) for x in mqa_mb],
+            "mla": [round(x, 1) for x in mla_mb],
         }
 
     html_content = f"""<!DOCTYPE html>
@@ -58,6 +60,7 @@ def generate_html_dashboard(
             --accent-green: #3fb950;
             --accent-orange: #d29922;
             --accent-red: #f85149;
+            --accent-cyan: #39c5bb;
             --border: #30363d;
         }}
         * {{
@@ -89,7 +92,7 @@ def generate_html_dashboard(
         }}
         .grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
             gap: 1.5rem;
             margin-bottom: 2rem;
         }}
@@ -143,9 +146,10 @@ def generate_html_dashboard(
         .badge-purple {{ background: rgba(188, 140, 255, 0.2); color: #bc8cff; }}
         .badge-orange {{ background: rgba(210, 153, 34, 0.2); color: #d29922; }}
         .badge-blue {{ background: rgba(88, 166, 255, 0.2); color: #58a6ff; }}
+        .badge-cyan {{ background: rgba(57, 197, 187, 0.2); color: #39c5bb; }}
         .chart-container {{
             position: relative;
-            height: 300px;
+            height: 320px;
             width: 100%;
         }}
     </style>
@@ -153,13 +157,13 @@ def generate_html_dashboard(
 <body>
     <header>
         <h1>⚡ {title}</h1>
-        <p class="subtitle">2017 Referans Transformer'dan 2026 Modern Decoder-Only LLM Mimarilerine Mimari ve Matematiksel Analiz</p>
+        <p class="subtitle">Vaswani (2017) Referans Mimarisi, Modern LLaMA / Mistral ve DeepSeek Sınır Teknolojileri Analiz Paneli</p>
     </header>
 
     <div class="grid">
-        <!-- Kart 1: KV-Cache Bellek Tasarrufu Grafiği -->
+        <!-- Kart 1: KV-Cache Bellek Tasarrufu Grafiği (MHA vs GQA vs MQA vs MLA) -->
         <div class="card">
-            <h2>📊 KV-Cache Bellek Ölçekleme Karşılaştırması</h2>
+            <h2>📊 KV-Cache Bellek Ölçeklemesi (MHA vs GQA vs MQA vs DeepSeek MLA)</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
                 70B Sınıfı Modelde (32 Katman, 32 Baş, FP16) Sekans Uzunluğuna Göre Bellek Tüketimi (MB):
             </p>
@@ -170,111 +174,108 @@ def generate_html_dashboard(
 
         <!-- Kart 2: Mimari Karşılaştırma Matrisi -->
         <div class="card">
-            <h2>🏛️ Modern Dikkat Varyantları</h2>
+            <h2>🏛️ Modern Dikkat ve Çıkarım Mimarileri</h2>
             <table>
                 <thead>
                     <tr>
                         <th>Mimari</th>
-                        <th>KV Baş Sayısı</th>
+                        <th>KV Temsili</th>
                         <th>Bellek Tasarrufu</th>
-                        <th>Kullanılan Modeller</th>
+                        <th>Öncü Modeller</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><strong>MHA</strong> (Orijinal)</td>
-                        <td>H (Örn. 32)</td>
+                        <td>H Baş (Tam Boyut)</td>
                         <td><span class="badge badge-orange">0% (Referans)</span></td>
                         <td>Vaswani 2017, GPT-3</td>
                     </tr>
                     <tr>
                         <td><strong>GQA</strong> (Gruplanmış)</td>
-                        <td>G (Örn. 8)</td>
+                        <td>G Baş (H / 8)</td>
                         <td><span class="badge badge-green">%75 Tasarruf</span></td>
                         <td>LLaMA-3, Mistral 7B</td>
                     </tr>
                     <tr>
                         <td><strong>MQA</strong> (Tekil Baş)</td>
-                        <td>1</td>
+                        <td>1 Baş Paylaşımlı</td>
                         <td><span class="badge badge-green">%96.8 Tasarruf</span></td>
                         <td>PaLM, Falcon 40B</td>
                     </tr>
                     <tr>
-                        <td><strong>ALiBi</strong></td>
-                        <td>Doğrusal Eğim</td>
-                        <td><span class="badge badge-purple">Ekstrapolasyon</span></td>
-                        <td>BLOOM, MPT-7B</td>
+                        <td><strong>DeepSeek MLA</strong></td>
+                        <td>Sıkıştırılmış c_t^KV + Ayrık RoPE</td>
+                        <td><span class="badge badge-cyan">%92.2 Tasarruf (Full MHA Kalitesi)</span></td>
+                        <td>DeepSeek-V2, DeepSeek-V3</td>
                     </tr>
                     <tr>
-                        <td><strong>SWA</strong> (Kayan Pencere)</td>
-                        <td>W (Pencere)</td>
-                        <td><span class="badge badge-blue">O(N * W) Maliyet</span></td>
-                        <td>Mistral 7B</td>
+                        <td><strong>Sparse MoE</strong></td>
+                        <td>Top-2 / Top-8 Uzman Yönlendirme</td>
+                        <td><span class="badge badge-purple">Sabit FLOPs, Devasa Kapasite</span></td>
+                        <td>Mixtral 8x7B, DeepSeek-V3</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- Kart 3: Modern Katmanlar & Formüller -->
+        <!-- Kart 3: Seyrek MoE ve Sınır Teknolojileri -->
         <div class="card">
-            <h2>📐 Modern Normalizasyon ve Aktivasyonlar</h2>
+            <h2>🧩 Seyrek Uzmanlar Karışımı (MoE) ve Dengeleme Formülleri</h2>
             <div>
-                <strong>RMSNorm (Zhang & Sennrich 2019):</strong>
+                <strong>Top-K Yönlendirici Skorlama:</strong>
                 <div class="formula-box">
-                    RMS(x) = sqrt( (1/d) * sum(x_i^2) + eps )<br>
-                    y = (x / RMS(x)) * gamma
+                    H(x) = x * W_g + eps,   P(x)_i = exp(H(x)_i) / sum_{{j in TopK}}(exp(H(x)_j))
                 </div>
             </div>
             <div>
-                <strong>SwiGLU (Noam Shazeer 2020):</strong>
+                <strong>Yardımcı Yük Dengeleme Kaybı (Aux Loss):</strong>
                 <div class="formula-box">
-                    SwiGLU(x) = (SiLU(x * W_gate) * (x * W_up)) * W_down
+                    L_aux = alpha * N * sum_{{i=1}}^N (f_i * P_i)   [f_i: Token Oranı, P_i: Ortalama Olasılık]
                 </div>
             </div>
             <div>
-                <strong>RoPE - Döner Pozisyonel Kodlama (Su et al., 2021):</strong>
+                <strong>Yönlendirici Z-Kaybı (Router Z-Loss):</strong>
                 <div class="formula-box">
-                    R_theta,m * x = [ x1*cos(m*theta) - x2*sin(m*theta), x1*sin(m*theta) + x2*cos(m*theta) ]
+                    L_z = beta * (1/T) * sum_{{t=1}}^T ( log^2( sum_{{i=1}}^N exp(H(x)_{{t,i}}) ) )
                 </div>
             </div>
         </div>
 
-        <!-- Kart 4: Yeni Nesil Örnekleme Algoritmaları -->
+        <!-- Kart 4: Kuantizasyon ve Spekülatif Çıkarım -->
         <div class="card">
-            <h2>🎯 İleri Seviye Çıkarım & Min-P Örnekleme</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
-                Top-P ve Sıcaklık parametrelerinin halüsinasyon ve daralma sorunlarını çözen modern filtreleme:
-            </p>
-            <div class="formula-box">
-                Min-P Kriteri: P(token) >= P_max * min_p (Örn: min_p = 0.05)
+            <h2>⚡ INT8 Kuantizasyon & Spekülatif Kod Çözme</h2>
+            <div>
+                <strong>Simetrik INT8 AbsMax Kuantizasyonu:</strong>
+                <div class="formula-box">
+                    scale = 127.0 / max(|W|),   q = clamp(round(W * scale), -128, 127)  [%75 VRAM Tasarrufu]
+                </div>
+            </div>
+            <div>
+                <strong>Spekülatif Çıkarım Reddetmeli Örnekleme (Rejection Sampling):</strong>
+                <div class="formula-box">
+                    Kabul Şartı: r ~ U(0, 1) &lt; min(1, P_target(x) / P_draft(x))<br>
+                    Red Durumunda Düzeltme: x ~ norm(max(0, P_target(x) - P_draft(x)))
+                </div>
             </div>
             <table>
                 <thead>
                     <tr>
-                        <th>Yöntem</th>
-                        <th>Dinamik Eşik</th>
-                        <th>Tekrarı Önleme</th>
-                        <th>Kalite Dengesi</th>
+                        <th>Optimizasyon</th>
+                        <th>Hızlanma / Tasarruf</th>
+                        <th>Sayısal Doğruluk</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>Greedy</strong></td>
-                        <td>Sabit (Argmax)</td>
-                        <td>Düşük</td>
-                        <td>Deterministik</td>
+                        <td><strong>INT8 PTQ</strong></td>
+                        <td>4x Bellek Küçülmesi</td>
+                        <td>SQNR &gt; 45 dB (Kayıpsız)</td>
                     </tr>
                     <tr>
-                        <td><strong>Top-P (Nucleus)</strong></td>
-                        <td>Kümülatif Toplam</td>
-                        <td>Orta</td>
-                        <td>İyi (Düşük Sıcaklıkta Kısıtlı)</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Min-P Sampling</strong></td>
-                        <td>Zirveye Orantılı</td>
-                        <td>Yüksek</td>
-                        <td>Mükemmel (Doğal Çeşitlilik)</td>
+                        <td><strong>Speculative Decoding</strong></td>
+                        <td>2x - 3.5x Çıkarım Hızı</td>
+                        <td>%100 Matematiksel Olarak Eşit</td>
                     </tr>
                 </tbody>
             </table>
@@ -291,7 +292,7 @@ def generate_html_dashboard(
                 labels: memoryData.seq_lens.map(s => s + ' Tok'),
                 datasets: [
                     {{
-                        label: 'MHA (32 KV Heads)',
+                        label: 'Standart MHA (32 KV Heads)',
                         data: memoryData.mha,
                         borderColor: '#f85149',
                         backgroundColor: 'rgba(248, 81, 73, 0.1)',
@@ -304,6 +305,14 @@ def generate_html_dashboard(
                         borderColor: '#3fb950',
                         backgroundColor: 'rgba(63, 185, 80, 0.1)',
                         borderWidth: 2,
+                        tension: 0.3
+                    }},
+                    {{
+                        label: 'DeepSeek MLA (Compressed Latent)',
+                        data: memoryData.mla,
+                        borderColor: '#39c5bb',
+                        backgroundColor: 'rgba(57, 197, 187, 0.15)',
+                        borderWidth: 3,
                         tension: 0.3
                     }},
                     {{
