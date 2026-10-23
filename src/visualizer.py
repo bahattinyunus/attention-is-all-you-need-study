@@ -7,6 +7,8 @@ modern, tek dosyalık interaktif HTML panelleri (Dashboards) ve grafikler üreti
 2. Seyrek Uzmanlar Karışımı (MoE - Top-2 Routing & Aux Loss)
 3. Post-Training INT8 Kuantizasyonu ve SQNR Analitiği
 4. Spekülatif Kod Çözme ve Rejection Sampling Doğrulaması
+5. LoRA (PEFT) Parametre Verimliliği ve Ağırlık Birleştirme
+6. Doğrudan Tercih Optimizasyonu (DPO), MTP ve YaRN Uzun Bağlam Mimarisi
 """
 
 import json
@@ -157,11 +159,11 @@ def generate_html_dashboard(
 <body>
     <header>
         <h1>⚡ {title}</h1>
-        <p class="subtitle">Vaswani (2017) Referans Mimarisi, Modern LLaMA / Mistral ve DeepSeek Sınır Teknolojileri Analiz Paneli</p>
+        <p class="subtitle">Vaswani (2017) Temel Taşından 2026 Sınır LLM Teknolojilerine (MoE, MLA, DPO, LoRA, MTP, YaRN) Bütüncül Araştırma Paneli</p>
     </header>
 
     <div class="grid">
-        <!-- Kart 1: KV-Cache Bellek Tasarrufu Grafiği (MHA vs GQA vs MQA vs MLA) -->
+        <!-- Kart 1: KV-Cache Bellek Tasarrufu Grafiği (MHA vs GQA vs MQA vs DeepSeek MLA) -->
         <div class="card">
             <h2>📊 KV-Cache Bellek Ölçeklemesi (MHA vs GQA vs MQA vs DeepSeek MLA)</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
@@ -279,6 +281,70 @@ def generate_html_dashboard(
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Kart 5: LoRA (PEFT) & Ağırlık Birleştirme -->
+        <div class="card">
+            <h2>🎯 LoRA (Low-Rank Adaptation) & Parametre Verimliliği</h2>
+            <div>
+                <strong>Düşük Dereceli İnce Ayar Formülü:</strong>
+                <div class="formula-box">
+                    h = W_0 * x + (alpha / r) * (B * A) * x   [A ~ N(0, sigma^2), B = 0]
+                </div>
+            </div>
+            <div>
+                <strong>Çıkarımda Ağırlık Birleştirme (Zero-Latency Merging):</strong>
+                <div class="formula-box">
+                    W_merged = W_0 + (alpha / r) * (B * A)   [Ek FLOPs = 0, Ek Gecikme = 0 ms]
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model Boyutu</th>
+                        <th>Tam İnce Ayar Parametre</th>
+                        <th>LoRA (r=8) Parametre</th>
+                        <th>Eğitilebilir Oran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>7B LLM</strong></td>
+                        <td>7,000,000,000</td>
+                        <td>16,000,000</td>
+                        <td><span class="badge badge-green">%0.23 (437x Az)</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>70B LLM</strong></td>
+                        <td>70,000,000,000</td>
+                        <td>65,000,000</td>
+                        <td><span class="badge badge-green">%0.09 (1076x Az)</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Kart 6: DPO, MTP & YaRN Uzun Bağlam -->
+        <div class="card">
+            <h2>🧠 DPO Tercih Hizalama & MTP Çoklu Token</h2>
+            <div>
+                <strong>Doğrudan Tercih Optimizasyonu (DPO):</strong>
+                <div class="formula-box">
+                    L_DPO = -E[ log sigma( beta * log(pi(y_w)/ref(y_w)) - beta * log(pi(y_l)/ref(y_l)) ) ]
+                </div>
+            </div>
+            <div>
+                <strong>Çoklu Token Tahmini (Multi-Token Prediction - MTP):</strong>
+                <div class="formula-box">
+                    L_MTP = L_NTP + sum_{{k=1}}^{{M-1}} lambda_k * L_k   [t+1, t+2, ..., t+M Eşzamanlı]
+                </div>
+            </div>
+            <div>
+                <strong>YaRN Frekans Bandı Enterpolasyonu (128K Context):</strong>
+                <div class="formula-box">
+                    Yüksek Frekans: scale=1.0 (Ekstrapolasyon) | Düşük Frekans: scale=1/s (İnterpolasyon)
+                </div>
+            </div>
         </div>
     </div>
 

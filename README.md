@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python: 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![PyTorch: 2.0+](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
-[![Tests: Passing](https://img.shields.io/badge/Tests-50%20Passing-brightgreen.svg)](tests/)
+[![Tests: Passing](https://img.shields.io/badge/Tests-65%20Passing-brightgreen.svg)](tests/)
 [![Paper: NeurIPS 2017](https://img.shields.io/badge/NeurIPS%202017-1706.03762-b31b1b.svg)](papers/1706.03762v7.pdf)
 
 </div>
@@ -42,7 +42,11 @@
 15. [DeepSeek Multi-Head Latent Attention (MLA) ve KV-Cache Devrimi](#15-deepseek-multi-head-latent-attention-mla-ve-kv-cache-devrimi)
 16. [Eğitim Sonrası Kuantizasyon (PTQ: INT8 & FP8)](#16-eğitim-sonrası-kuantizasyon-ptq-int8--fp8)
 17. [Spekülatif Kod Çözme (Speculative Decoding - 2x-3x Hızlı Çıkarım)](#17-spekülatif-kod-çözme-speculative-decoding---2x-3x-hızlı-çıkarım)
-18. [Akademik Referans (BibTeX)](#18-akademik-referans-bibtex)
+18. [LoRA ve Parametre Verimli İnce Ayar (PEFT)](#18-lora-ve-parametre-verimli-i̇nce-ayar-peft)
+19. [Doğrudan Tercih Optimizasyonu (DPO & RLHF)](#19-doğrudan-tercih-optimizasyonu-dpo--rlhf)
+20. [Çoklu Token Tahmini (Multi-Token Prediction - MTP)](#20-çoklu-token-tahmini-multi-token-prediction---mtp)
+21. [YaRN ile 128K Uzun Bağlam RoPE Genişletmesi](#21-yarn-ile-128k-uzun-bağlam-rope-genişletmesi)
+22. [Akademik Referans (BibTeX)](#22-akademik-referans-bibtex)
 
 ---
 
@@ -515,7 +519,11 @@ attention-is-all-you-need-study/
 │   ├── 13_mixture_of_experts_moe.md      # Sparse MoE, Top-K Gating, Aux Loss ve Router Z-Loss
 │   ├── 14_multi_head_latent_attention_mla.md # DeepSeek MLA, Low-Rank KV Sıkıştırma ve Decoupled RoPE
 │   ├── 15_post_training_quantization_int8_fp8.md # INT8 AbsMax, Asymmetric PTQ ve FP8 emülasyonu
-│   └── 16_spekulatif_ornekleme_ve_hizli_cikarim.md # Speculative Decoding, Rejection Sampling ispatı
+│   ├── 16_spekulatif_ornekleme_ve_hizli_cikarim.md # Speculative Decoding, Rejection Sampling ispatı
+│   ├── 17_lora_ve_peft_ince_ayar.md      # LoRA (PEFT), Rank ayrışımı ve Ağırlık Birleştirme
+│   ├── 18_direct_preference_optimization_dpo.md # DPO, Bradley-Terry modeli ve Örtük Ödül formülasyonu
+│   ├── 19_multi_token_prediction_mtp.md  # Multi-Token Prediction (MTP) Meta ve DeepSeek-V3 mimarisi
+│   └── 20_uzun_baglam_ve_yarn_rope.md    # YaRN frekans bandı enterpolasyonu ve 128K bağlam genişletmesi
 ├── notebooks/                             # İnteraktif Jupyter Defterleri
 │   ├── 01_adim_adim_tensor_boyutlari.ipynb # Her katmanda tensör boyutlarının adım adım izlenmesi
 │   ├── 02_pozisyonel_dalga_boylari.ipynb   # 10000 tabanlı sin/cos dalga frekans haritaları
@@ -535,6 +543,10 @@ attention-is-all-you-need-study/
 │   ├── mla.py                            # DeepSeek Multi-Head Latent Attention (MLA & Compressed KV Cache)
 │   ├── quantization.py                   # INT8 AbsMax, Asymmetric Zero-Point, FP8 ve QuantizedLinear
 │   ├── speculative_decoding.py           # Speculative Decoding yöneticisi ve Rejection Sampling motoru
+│   ├── lora.py                           # LoRA (Low-Rank Adaptation), Weight Merging ve PEFT Katmanları
+│   ├── dpo.py                            # Direct Preference Optimization (DPO Loss & DPOTrainer)
+│   ├── mtp.py                            # Multi-Token Prediction Heads (MTP) ve MTPDecoderModel
+│   ├── yarn.py                           # YaRN Rotary Positional Embedding (128K Uzun Bağlam)
 │   ├── modern_layers.py                  # RMSNorm, SwiGLU, GeGLU, DeepNormScale
 │   ├── attention_variants.py             # MQA, GQA, RoPE, ALiBi, Sliding Window, FlashSDPA
 │   ├── tokenizer.py                      # Byte-Pair Encoding (BPE) Subword Tokenizer
@@ -548,7 +560,7 @@ attention-is-all-you-need-study/
 │   └── label_smoothing.py                # Label Smoothing Loss (Bölüm 5.4)
 ├── papers/
 │   └── 1706.03762v7.pdf                  # Orijinal arXiv araştırma makalesi (PDF)
-├── tests/                                 # Kapsamlı Pytest Doğrulama Suiti (50 Test)
+├── tests/                                 # Kapsamlı Pytest Doğrulama Suiti (65 Test)
 │   ├── test_shapes.py                    # Katmanlar arası tensör boyut bütünlüğü testleri
 │   ├── test_causal_mask.py               # Gelecek sızıntısı (leakage) doğrulama testleri
 │   ├── test_components.py               # Noam LR, Label Smoothing ve Pre-LN testleri
@@ -558,6 +570,10 @@ attention-is-all-you-need-study/
 │   ├── test_mla.py                       # DeepSeek MLA, Decoupled RoPE ve Cache sıkıştırma testleri
 │   ├── test_quantization.py              # INT8 AbsMax, Asymmetric PTQ ve QuantizedLinear testleri
 │   ├── test_speculative_decoding.py      # Speculative Decoding ve Rejection Sampling testleri
+│   ├── test_lora.py                      # LoRA adapter gradient izolasyonu ve weight merging testleri
+│   ├── test_dpo.py                       # DPO log-prob, implicit reward ve trainer testleri
+│   ├── test_mtp.py                       # Multi-Token Prediction ve çoklu kayıp testleri
+│   ├── test_yarn.py                      # YaRN frekans bandı ve mscale genişletme testleri
 │   ├── test_alibi_and_sliding_window.py  # ALiBi, Sliding Window ve SDPA testleri
 │   ├── test_tokenizer.py                 # BPE eğitim, serileştirme ve UTF-8 testleri
 │   ├── test_sampling_advanced.py         # Min-P ve ceza mekanizması testleri
@@ -565,6 +581,7 @@ attention-is-all-you-need-study/
 │   ├── test_attention_variants.py        # MQA, GQA, RoPE ve bellek karşılaştırma testleri
 │   ├── test_metrics.py                   # BLEU, Perplexity ve Accuracy doğrulama testleri
 │   └── test_trainer.py                   # Trainer eğitim döngüsü ve checkpoint testleri
+├── example_alignment_and_peft.py          # LoRA, DPO, Multi-Token Prediction ve YaRN canlı demosu
 ├── example_frontier_innovations.py        # MoE, DeepSeek MLA, INT8 PTQ ve Speculative Decoding canlı demosu
 ├── example_decoder_only_llm.py            # BPE Tokenizer + Modern Decoder-Only LLM eğitimi ve üretimi
 ├── example_comprehensive_benchmark.py     # MHA vs MQA vs GQA vs ALiBi vs SWA vs FlashSDPA benchmark'ı
@@ -590,12 +607,18 @@ cd attention-is-all-you-need-study
 pip install -r requirements.txt
 ```
 
-### Test Suitini Çalıştırma (50/50 Test)
-Tüm mimari katmanları, MoE yönlendiricilerini, DeepSeek MLA sıkıştırmasını, INT8 kuantizasyonunu, spekülatif çıkarımı ve sızıntı testlerini doğrulamak için:
+### Test Suitini Çalıştırma (65/65 Test)
+Tüm mimari katmanları, MoE yönlendiricilerini, DeepSeek MLA sıkıştırmasını, LoRA adapterlarını, DPO tercih kaybını, MTP çoklu token tahminini ve sızıntı testlerini doğrulamak için:
 ```bash
 pytest -v
 ```
-*(50 testin tamamı otomatik olarak çalıştırılır ve doğrulanır).*
+*(65 testin tamamı otomatik olarak çalıştırılır ve doğrulanır).*
+
+### Hizalama, PEFT ve Çoklu Token Demosu (LoRA, DPO, MTP, YaRN)
+Parametre verimli ince ayarı (LoRA ile %1.3 eğitilebilir parametre), DPO tercih optimizasyonunu, DeepSeek-V3 / Meta tarzı Multi-Token Prediction'ı ve YaRN ile 16K bağlam genişletmesini canlı çalıştırmak için:
+```bash
+python example_alignment_and_peft.py
+```
 
 ### Sınır Düzeyi LLM İnovasyonları Demosu (MoE, MLA, PTQ, Spekülatif Çıkarım)
 Mixtral tarzı Sparse MoE eğitimini, DeepSeek MLA KV-cache sıkıştırmasını (%92 tasarruf), INT8 kuantizasyonunu (%75 bellek küçülmesi) ve Spekülatif Kod Çözmeyi canlı çalıştırmak için:
@@ -681,7 +704,47 @@ Büyük hedef modelin (Target Model) çıkarım süresini kısaltmak için küç
 
 ---
 
-## 18. Akademik Referans (BibTeX)
+## 18. LoRA ve Parametre Verimli İnce Ayar (PEFT)
+
+Trilyonlarca parametreli temel modelleri dondurarak (freeze) yalnızca düşük dereceli (rank $r \ll d$) matris çiftlerini eğiten **LoRA (Low-Rank Adaptation - Hu et al., 2021)**:
+- **Matematiksel Formülasyon:** $h = W_0 x + \frac{\alpha}{r} (B \cdot A) x$, burada $A \sim \mathcal{N}(0, \sigma^2)$ ve $B = 0$.
+- **Başlangıç Eşitliği:** $B=0$ sayesinde ilk adımda $\Delta W = 0$ olur ve taban modelin performansı kesinlikle bozulmaz.
+- **Ağırlık Birleştirme (Weight Merging):** Çıkarım sırasında $W_{\text{merged}} = W_0 + \frac{\alpha}{r} (B \cdot A)$ yapılarak sıfır ek hesaplama gecikmesi (zero latency) elde edilir.
+- **Parametre Tasarrufu:** 70B modelde eğitilebilir parametre sayısını %1'in altına (yaklaşık %0.1) düşürerek tek bir tüketici GPU'sunda ince ayar yapılmasını mümkün kılar.
+
+---
+
+## 19. Doğrudan Tercih Optimizasyonu (DPO & RLHF)
+
+Pekiştirmeli öğrenme ile insan tercih hizalamasında (RLHF) karmaşık PPO döngüsünü ve harici ödül modelini tamamen ortadan kaldıran **DPO (Rafailov et al., NeurIPS 2023)**:
+- **Kapalı Form Çözüm:** Bradley-Terry tercih modelinde örtük ödül fonksiyonu $r(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$ olarak kapalı formda ifade edilir.
+- **DPO Kaybı:**
+  $$\mathcal{L}_{\text{DPO}}(\theta; \pi_{\text{ref}}) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right]$$
+- **Kararlılık:** 4 model yerine yalnızca aktif politika ve dondurulmuş referans model ile son derece kararlı ve hızlı gradyan inişi sağlar.
+
+---
+
+## 20. Çoklu Token Tahmini (Multi-Token Prediction - MTP)
+
+Meta AI ve DeepSeek-V3'ün öncülük ettiği **Multi-Token Prediction (MTP)** paradigması:
+- Model tek bir ileri geçişte sadece $x_{t+1}$'i değil, sıralı $M$ adet gelecekteki tokenı ($x_{t+1}, x_{t+2}, \dots, x_{t+M}$) eşzamanlı öngörür.
+- **Mimari:** Taban Decoder temsili $h_t^{(0)}$ üzerine $M-1$ adet sıralı MTP projeksiyon başlığı eklenir; her başlık önceki temsil ile token gömmesini birleştirir.
+- **Faydaları:** Modelin uzun vadeli planlama (planning) ve mantıksal akıl yürütme kabiliyetini artırır; çıkarım aşamasında ise Spekülatif Kod Çözme için sıfır maliyetle anlık taslak adaylar üretir.
+
+---
+
+## 21. YaRN ile 128K Uzun Bağlam RoPE Genişletmesi
+
+Büyük dil modellerinin bağlam penceresini (Context Window) 2,048 tokenden 32,768+ ve 128,000 tokene genişleten **YaRN (Peng et al., ICLR 2024)**:
+- **Frekans Bandı Enterpolasyonu:**
+  - Yüksek Frekanslar ($\lambda < L/\beta_{\text{fast}}$): Sıfır enterpolasyon (yerel dilbilgisini korur).
+  - Düşük Frekanslar ($\lambda > L/\beta_{\text{slow}}$): Tam enterpolasyon ($1/s$ ile uzun mesafe taşmasını önler).
+  - Orta Frekanslar: Yumuşak rampa geçişi ($\gamma$).
+- **Dikkat Entropisi Sıcaklık Ölçeklemesi:** Uzun bağlamlarda Softmax olasılık dağılımının düzleşmesini önleyen $\sqrt{t}$ varyans koruyucu sıcaklık çarpanı ($t = 0.1 \ln(s) + 1.0$).
+
+---
+
+## 22. Akademik Referans (BibTeX)
 
 ```bibtex
 @inproceedings{vaswani2017attention,

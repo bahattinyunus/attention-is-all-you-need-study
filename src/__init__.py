@@ -56,6 +56,23 @@ from .quantization import (
     quantize_model,
 )
 from .speculative_decoding import SpeculativeDecoder
+from .lora import (
+    LoRALinear,
+    apply_lora_to_model,
+    merge_lora_weights,
+    unmerge_lora_weights,
+    count_trainable_parameters,
+)
+from .dpo import (
+    dpo_loss,
+    compute_sequence_log_probs,
+    DPOTrainer,
+)
+from .mtp import (
+    MTPPredictionHead,
+    MultiTokenPredictionModel,
+)
+from .yarn import YaRNRotaryEmbedding
 
 __all__ = [
     # Orijinal Mimari ve Katmanlar (Vaswani et al., 2017)
@@ -133,4 +150,19 @@ __all__ = [
     "quantize_model",
     # Spekülatif Kod Çözme (Speculative Decoding)
     "SpeculativeDecoder",
+    # LoRA & Parametre Verimli İnce Ayar (PEFT)
+    "LoRALinear",
+    "apply_lora_to_model",
+    "merge_lora_weights",
+    "unmerge_lora_weights",
+    "count_trainable_parameters",
+    # Doğrudan Tercih Optimizasyonu (DPO & RLHF)
+    "dpo_loss",
+    "compute_sequence_log_probs",
+    "DPOTrainer",
+    # Çoklu Token Tahmini (Multi-Token Prediction - MTP)
+    "MTPPredictionHead",
+    "MultiTokenPredictionModel",
+    # YaRN Uzun Bağlam RoPE Genişletmesi
+    "YaRNRotaryEmbedding",
 ]
