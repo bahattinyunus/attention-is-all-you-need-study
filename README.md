@@ -764,3 +764,7 @@ Büyük dil modellerinin bağlam penceresini (Context Window) 2,048 tokenden 32,
 <div align="center">
   <sub>Hazırlayan: <b>Bahattin Yunus ÇETİN</b> | Açık Kaynak Yapay Zeka ve Derin Öğrenme Araştırma Kılavuzu</sub>
 </div>
+
+<p align="center">
+  <sub>Design by <strong>Arat Dynamics</strong></sub>
+</p>
