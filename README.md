@@ -765,10 +765,12 @@ Büyük dil modellerinin bağlam penceresini (Context Window) 2,048 tokenden 32,
   <sub>Hazırlayan: <b>Bahattin Yunus ÇETİN</b> | Açık Kaynak Yapay Zeka ve Derin Öğrenme Araştırma Kılavuzu</sub>
 </div>
 
+---
+
 <!-- ARAT-DYNAMICS-BRAND -->
 <p align="center">
   <a href="https://github.com/ARAT-DYNAMICS">
-    <img src="https://img.shields.io/badge/ARAT_DYNAMICS-EDUCATION%20%26%20RESEARCH-059669?style=for-the-badge" alt="Education & Research" />
+    <img src="https://img.shields.io/badge/ARAT_DYNAMICS-SOFTWARE%20%26%20OPEN%20SOURCE-111827?style=for-the-badge" alt="Arat Dynamics" />
   </a>
 </p>
 
