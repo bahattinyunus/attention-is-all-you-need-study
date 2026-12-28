@@ -2,6 +2,9 @@
 
 # attention-is-all-you-need-study
 
+> *“İnsan bu dünyaya ilim ve dua vasıtasıyla tekemmül etmek için gelmiştir.”*  
+> — **Bediüzzaman Said Nursî**
+
 ![Attention Is All You Need Banner](assets/banner.jpg)
 
 ### Modern Büyük Dil Modellerinin (LLM) Temel Taşı: Vaswani vd. (2017) Referans Mimarisi, Matematiksel İspatları, Tarihi Alıntılar ve Kapsamlı Türkçe Araştırma Kılavuzu
